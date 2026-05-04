@@ -1,0 +1,23 @@
+{
+  "@@locale": "am",
+  "appTitle": "የኤሌክትሪክ ሸክም ማስሊያ",
+  "calculate": "አስላ",
+  "clear": "አጽዳ",
+  "applianceName": "የመሳሪያ ስም",
+  "voltage": "ቮልቴጅ (V)",
+  "current": "ጅረት (A)",
+  "hoursPerDay": "በቀን የሚጠቀሙበት ሰዓት",
+  "ratePerKwh": "በኪሎዋት ሰዓት ዋጋ",
+  "resultFor": "ውጤት -",
+  "power": "ኃይል",
+  "dailyEnergy": "ዕለታዊ ኃይል",
+  "monthlyEnergy": "ወርሃዊ ኃይል",
+  "monthlyCost": "ወርሃዊ ወጪ",
+  "history": "ታሪክ",
+  "noCalculationsYet": "እስካሁን ምንም ስሌት አላደረጉም።\nአስላ!",
+  "calculationSaved": "ስሌቱ በታሪክ ተቀምጧል ✓",
+  "historyCleared": "ታሪኩ ተጠርጧል",
+  "estimateEnergyUsage": "የኃይል ፍጆታ ግምት",
+  "instantCalculation": "የኃይል እና ወጪ ስሌት በፍጥነት",
+  "resultFor": "ውጤት"
+}

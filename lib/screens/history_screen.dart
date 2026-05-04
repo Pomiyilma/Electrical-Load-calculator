@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/load_record.dart';
 import '../services/storage_service.dart';
+import '../l10n/app_localizations.dart';   // ← Important
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -29,8 +30,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     });
 
     if (mounted) {
+      final local = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('History cleared')),
+        SnackBar(content: Text(local.historyCleared)),
       );
     }
   }
@@ -40,6 +42,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _buildHistoryCard(LoadRecord record) {
+    final local = AppLocalizations.of(context)!;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -56,7 +60,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
                 Text(
                   '\$${record.monthlyCost.toStringAsFixed(2)}',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green,
+                  ),
                 ),
               ],
             ),
@@ -65,9 +73,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
               style: const TextStyle(color: Colors.grey),
             ),
             const Divider(height: 20),
-            _row('Power', '${record.power.toStringAsFixed(0)} W'),
-            _row('Daily', '${record.dailyEnergy.toStringAsFixed(3)} kWh'),
-            _row('Monthly', '${record.monthlyEnergy.toStringAsFixed(2)} kWh'),
+            _row(local.power, '${record.power.toStringAsFixed(0)} W'),
+            _row(local.dailyEnergy, '${record.dailyEnergy.toStringAsFixed(3)} kWh'),
+            _row(local.monthlyEnergy, '${record.monthlyEnergy.toStringAsFixed(2)} kWh'),
           ],
         ),
       ),
@@ -81,7 +89,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
         ],
       ),
     );
@@ -89,12 +100,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final local = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Calculation History'),
+        title: Text(local.history),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete),
+            tooltip: local.historyCleared,
             onPressed: _clearHistory,
           ),
         ],
@@ -107,14 +121,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
           }
 
           if (snapshot.hasError) {
-            return const Center(child: Text('Error loading history'));
+            return Center(child: Text('Error loading history'));
           }
 
           final records = snapshot.data ?? [];
 
           if (records.isEmpty) {
-            return const Center(
-              child: Text('No calculations yet.\nStart calculating!', textAlign: TextAlign.center),
+            return Center(
+              child: Text(
+                local.noCalculationsYet,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 16),
+              ),
             );
           }
 

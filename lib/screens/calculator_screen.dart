@@ -1,13 +1,15 @@
-// lib/screens/calculator_screen.dart
 import 'package:flutter/material.dart';
 import '../models/load_record.dart';
 import '../services/load_calculator_service.dart';
 import '../services/storage_service.dart';
 import '../widgets/result_card.dart';
 import 'history_screen.dart';
+import '../l10n/app_localizations.dart';
 
 class CalculatorScreen extends StatefulWidget {
-  const CalculatorScreen({super.key});
+  final VoidCallback onLanguageToggle;
+  const CalculatorScreen({super.key, required this.onLanguageToggle});
+
   @override
   State<CalculatorScreen> createState() => _CalculatorScreenState();
 }
@@ -25,7 +27,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
   @override
   void dispose() {
-    // Always dispose controllers to prevent memory leaks
     _applianceController.dispose();
     _voltageController.dispose();
     _currentController.dispose();
@@ -51,7 +52,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Calculation is saved to history ✓')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.calculationSaved),
+        ),
       );
     }
   }
@@ -67,13 +70,32 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final local = AppLocalizations.of(context)!;   // ← This makes localization easy
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Energy Load Calculator'),
-        centerTitle: true,
+        title: Text(
+            local.appTitle,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            )
+        ),
+        centerTitle: false,
         actions: [
+          TextButton(
+            onPressed: widget.onLanguageToggle,
+            child: Text(
+              Localizations.localeOf(context).languageCode == 'am' ? "En" : "አማ",
+              style: const TextStyle(
+                fontSize: 18,
+                color: Colors.black,
+              ),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.history),
+            tooltip: local.history,
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const HistoryScreen()),
@@ -89,43 +111,63 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Hero Card
+              // Hero Card
               Card(
                 color: Colors.lightBlue.shade50,
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
-                    children: const [
-                      Icon(Icons.flash_on, size: 48, color: Colors.indigo),
-                      SizedBox(height: 12),
+                    children: [
+                      const Icon(Icons.flash_on, size: 48, color: Colors.indigo),
+                      const SizedBox(height: 12),
                       Text(
-                        "Estimate Energy Usage",
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                        local.estimateEnergyUsage,
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                       ),
-                      Text("Instant power & cost calculation"),
+                      Text(local.instantCalculation),
                     ],
                   ),
                 ),
               ),
 
-              const SizedBox(height: 24),  // the gap between the card and the text boxes
+              const SizedBox(height: 24),
 
-              // Input Fields (make a reusable widget later for the rest for learning)
+              // Input Fields
               TextFormField(
                 controller: _applianceController,
-                decoration: const InputDecoration(
-                  labelText: "Appliance Name",
-                  prefixIcon: Icon(Icons.electrical_services),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: local.applianceName,
+                  prefixIcon: const Icon(Icons.electrical_services),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (val) => val?.trim().isEmpty ?? true ? "Required" : null,
               ),
               const SizedBox(height: 16),
 
-              //reused the above TextFormField for all
-              _buildNumberField(_voltageController, "Voltage (V)", "220", Icons.bolt),
-              _buildNumberField(_currentController, "Current (A)", "0.5", Icons.power),
-              _buildNumberField(_hoursController, "Hours per Day", "8", Icons.timer),
-              _buildNumberField(_rateController, "Rate per kWh (\$)", "0.12", Icons.attach_money),
+              _buildNumberField(
+                controller: _voltageController,
+                label: local.voltage,
+                hint: "220",
+                icon: Icons.bolt,
+              ),
+              _buildNumberField(
+                controller: _currentController,
+                label: local.current,
+                hint: "0.5",
+                icon: Icons.power,
+              ),
+              _buildNumberField(
+                controller: _hoursController,
+                label: local.hoursPerDay,
+                hint: "8",
+                icon: Icons.timer,
+              ),
+              _buildNumberField(
+                controller: _rateController,
+                label: local.ratePerKwh,
+                hint: "0.12",
+                icon: Icons.attach_money,
+              ),
 
               const SizedBox(height: 24),
 
@@ -135,20 +177,18 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     child: ElevatedButton.icon(
                       onPressed: _calculate,
                       icon: const Icon(Icons.calculate),
-                      label: const Text("CALCULATE"),
+                      label: Text(local.calculate),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
                     ),
                   ),
-
                   const SizedBox(width: 12),
-
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: _clearForm,
                       icon: const Icon(Icons.clear),
-                      label: const Text("CLEAR"),
+                      label: Text(local.clear),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
@@ -158,9 +198,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               ),
 
               if (_currentResult != null) ...[
-
                 const SizedBox(height: 30),
-
                 ResultCard(record: _currentResult!),
               ],
             ],
@@ -170,12 +208,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     );
   }
 
-  Widget _buildNumberField(
-      TextEditingController controller,
-      String label,
-      String hint,
-      IconData icon,
-      ) {
+  Widget _buildNumberField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required IconData icon,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(

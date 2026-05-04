@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "appTitle": "Electrical Load Calculator",
+  "calculate": "Calculate",
+  "clear": "Clear",
+  "applianceName": "Appliance Name",
+  "voltage": "Voltage (V)",
+  "current": "Current (A)",
+  "hoursPerDay": "Usage Hours per Day",
+  "ratePerKwh": "Electricity Rate per kWh",
+  "resultFor": "Result for",
+  "power": "Power",
+  "dailyEnergy": "Daily Energy",
+  "monthlyEnergy": "Monthly Energy",
+  "monthlyCost": "Est. Monthly Cost",
+  "history": "History",
+  "noCalculationsYet": "No calculations yet.\nStart calculating!",
+  "calculationSaved": "Calculation saved to history ✓",
+  "historyCleared": "History cleared",
+  "estimateEnergyUsage": "Estimate Energy Usage",
+  "instantCalculation": "Instant power & cost calculation",
+  "resultFor": "Result for"
+}
