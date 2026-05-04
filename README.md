@@ -1,4 +1,4 @@
-# ⚡ Electrical Load Calculator
+# Electrical Load Calculator
 
 This project is a modern and fully functional Flutter mobile application built for **Electrical Engineering** students and professionals.
 
